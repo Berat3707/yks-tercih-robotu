@@ -1,0 +1,41 @@
+name: Flet APK Paketleyici
+on: [push, workflow_dispatch] # Kodu her güncellediğinde veya elle tetiklediğinde çalışır
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodlari Cek
+        uses: actions/checkout@v4
+
+      - name: Java 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Python Kurulumu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Flutter Kurulumu
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.2'
+
+      - name: Kütüphaneleri Yukle
+        run: |
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install flet
+
+      - name: APK Derle
+        run: |
+          flet build apk
+
+      - name: APK Dosyasini Teslim Et
+        uses: actions/upload-artifact@v4
+        with:
+          name: YKS_Tercih_Robotu_APK
+          path: build/apk/app-release.apk
